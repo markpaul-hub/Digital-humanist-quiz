@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Are You a Digital Humanist?</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #0d1117;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: white;
+    text-align: center;
+    padding: 40px;
+    margin: 0;
+}
+
+.quiz-container {
+    max-width: 750px;
+    margin: auto;
+    background: rgba(0, 0, 0, 0.9);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+}
+
+h1 {
+    color: #00ffff;
+}
+
+button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    background: #00ffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #0099cc;
+    transform: scale(1.03);
+}
+
+.hidden {
+    display: none;
+}
+
+.result-box {
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+.progress {
+    margin-bottom: 20px;
+    color: #00ffff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <h1>Are You a Digital Humanist?</h1>
+    <div class="progress" id="progress"></div>
+    <div id="question-container"></div>
+    <div id="result" class="hidden"></div>
+</div>
+
+<script>
+
+const questions = [
+{
+question: "1. You discover a 100-year-old diary. What excites you most?",
+answers: [
+{text:"Preserving it digitally for future generations", type:"A"},
+{text:"Analyzing patterns in its language", type:"B"},
+{text:"Turning it into an interactive story", type:"C"},
+{text:"Questioning whose voices are missing", type:"D"}
+]
+},
+{
+question:"2. When using social media, you mostly think about:",
+answers:[
+{text:"Capturing memories", type:"A"},
+{text:"How the algorithm works", type:"B"},
+{text:"Creative expression", type:"C"},
+{text:"Data privacy and surveillance", type:"D"}
+]
+},
+{
+question:"3. If given funding for a project, you would:",
+answers:[
+{text:"Digitize endangered traditions", type:"A"},
+{text:"Build a large searchable database", type:"B"},
+{text:"Create an interactive narrative experience", type:"C"},
+{text:"Study bias in AI systems", type:"D"}
+]
+},
+{
+question:"4. What fascinates you most about AI?",
+answers:[
+{text:"Its ability to preserve knowledge", type:"A"},
+{text:"Its computational logic", type:"B"},
+{text:"Its creative potential", type:"C"},
+{text:"Its ethical implications", type:"D"}
+]
+},
+{
+question:"5. In group projects, you usually:",
+answers:[
+{text:"Organize and document everything", type:"A"},
+{text:"Handle data or technical work", type:"B"},
+{text:"Design the creative presentation", type:"C"},
+{text:"Ask critical or political questions", type:"D"}
+]
+},
+{
+question:"6. When reading a novel, you are curious about:",
+answers:[
+{text:"Historical background", type:"A"},
+{text:"Structure and patterns", type:"B"},
+{text:"Character arcs", type:"C"},
+{text:"Ideology and representation", type:"D"}
+]
+},
+{
+question:"7. Technology should primarily:",
+answers:[
+{text:"Preserve culture", type:"A"},
+{text:"Reveal hidden patterns", type:"B"},
+{text:"Expand storytelling", type:"C"},
+{text:"Challenge inequality", type:"D"}
+]
+},
+{
+question:"8. If you built a website, it would focus on:",
+answers:[
+{text:"Archival collections", type:"A"},
+{text:"Data dashboards", type:"B"},
+{text:"Interactive experiences", type:"C"},
+{text:"Ethical debates", type:"D"}
+]
+},
+{
+question:"9. A viral trend appears online. Your first thought:",
+answers:[
+{text:"This will become part of digital history", type:"A"},
+{text:"How did this spread so fast?", type:"B"},
+{text:"The creativity behind it", type:"C"},
+{text:"Who benefits from this visibility?", type:"D"}
+]
+},
+{
+question:"10. Digital Humanities is, to you:",
+answers:[
+{text:"Memory + Technology", type:"A"},
+{text:"Data + Interpretation", type:"B"},
+{text:"Storytelling + Innovation", type:"C"},
+{text:"Technology + Critique", type:"D"}
+]
+},
+{
+question:"11. In a futuristic tech-dominated city, you’re most interested in:",
+answers:[
+{text:"The hidden archives and history", type:"A"},
+{text:"The system mechanics behind everything", type:"B"},
+{text:"The branching storylines", type:"C"},
+{text:"The power structures controlling society", type:"D"}
+]
+},
+{
+question:"12. In a survival adventure game, you focus on:",
+answers:[
+{text:"Documenting the world’s history", type:"A"},
+{text:"Optimizing strategy and resources", type:"B"},
+{text:"The emotional journey", type:"C"},
+{text:"Understanding political conflict", type:"D"}
+]
+},
+{
+question:"13. In a sci-fi series about advanced technology, you notice:",
+answers:[
+{text:"How culture is preserved over time", type:"A"},
+{text:"How the technology functions", type:"B"},
+{text:"Character relationships", type:"C"},
+{text:"The social critique of technology", type:"D"}
+]
+}
+];
+
+let currentQuestion = 0;
+let scores = {A:0, B:0, C:0, D:0};
+
+const questionContainer = document.getElementById("question-container");
+const resultContainer = document.getElementById("result");
+const progress = document.getElementById("progress");
+
+function showQuestion() {
+    const q = questions[currentQuestion];
+    progress.textContent = "Question " + (currentQuestion + 1) + " of " + questions.length;
+    questionContainer.innerHTML = "<h2>" + q.question + "</h2>";
+    q.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.textContent = answer.text;
+        button.onclick = () => selectAnswer(answer.type);
+        questionContainer.appendChild(button);
+    });
+}
+
+function selectAnswer(type) {
+    scores[type]++;
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    questionContainer.classList.add("hidden");
+    progress.classList.add("hidden");
+    resultContainer.classList.remove("hidden");
+
+    let maxType = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+
+    let resultText = "";
+
+    if (maxType === "A") {
+        resultText = "🗂️ You are a Digital Archivist — You preserve culture and memory through technology.";
+    }
+    if (maxType === "B") {
+        resultText = "📊 You are a Data Humanist — You uncover hidden patterns using computation.";
+    }
+    if (maxType === "C") {
+        resultText = "🎮 You are a Narrative Innovator — You reshape storytelling in digital spaces.";
+    }
+    if (maxType === "D") {
+        resultText = "⚖️ You are a Critical Technologist — You question power, bias, and ideology in tech.";
+    }
+
+    resultContainer.innerHTML = `
+        <h2>Your Result:</h2>
+        <div class="result-box">${resultText}</div>
+        <button onclick="restartQuiz()">Restart Quiz</button>
+    `;
+}
+
+function restartQuiz() {
+    currentQuestion = 0;
+    scores = {A:0, B:0, C:0, D:0};
+    resultContainer.classList.add("hidden");
+    questionContainer.classList.remove("hidden");
+    progress.classList.remove("hidden");
+    showQuestion();
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
